@@ -19,6 +19,23 @@ llm = ChatGroq(model='openai/gpt-oss-120b', temperature=0.0)
 def home():
     return "hello world!"
 
+@app.route('/query', methods=['GET', 'POST'])
+def query():
+    if request.method == 'GET':
+        prompt = request.args.get('query',  '')
+    elif request.method == 'POST':
+        data = request.get_json()
+        prompt = data.get('query', '')
+    
+    if not prompt:
+        return jsonify({'error': 'No query provided'}), 400
+    
+    try:
+        response = llm.invoke(prompt)
+        return jsonify({'query': prompt, 'response': response.content})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 
 if __name__ == "__main__":
 
